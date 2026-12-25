@@ -1,8 +1,8 @@
 {
-  "versionCode": 1,
-  "versionName": "0.1.0",
+  "versionCode": 2,
+  "versionName": "0.2.0",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu ka pehla version. v0.2 jald aa raha hai.",
-  "sha256": "847a5e9a1174c0f6bfecbb0abe32a65598cbf5a71e87305d51fd13033727e04b",
-  "size": 17498722
+  "notes": "Setu v0.2: Brave jaisa browser, desktop site, adblocker, Ghost mode, dark mode, tab groups, workspace settings, passwords, routine live view, har link ka alag time, 10 sec me thoda scroll, bot-flag kam.",
+  "sha256": "afc54ad62106fe7c8ca305a665e8d9bd38eb0ccb268f01bb6d77739f6d7616b7",
+  "size": 17811435
 }
