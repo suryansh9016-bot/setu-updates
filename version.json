@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "0.3.0",
+  "versionCode": 11,
+  "versionName": "0.3.8",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.3: blank screen fix, adblock sahi, bot-flag kam, YouTube full screen/seek/skip ad, tabs-groups naya design, Ghost fix, Auto Pilot, routine sirf apni site par, smooth transitions.",
-  "sha256": "ef541723057dd850ebdd07e014163350c1cb3f28ef85d8012f99c4f4d0cfb6da",
-  "size": 17926215
+  "notes": "Setu v0.3.8: adblock 3-layer, Brave tabs genre, bottom bar plus, site info, dark force, YouTube fullscreen rotation seek zoom, sites load, tab drag, shortcuts, recent swipe hold, clean names, pull refresh, splash.",
+  "sha256": "e3f5c921556815485899efcf241c581afe0a034c4b02346ec7d0ac58ff83d998",
+  "size": 18110406
 }
