@@ -1,8 +1,8 @@
 {
-  "versionCode": 16,
-  "versionName": "0.5.0",
+  "versionCode": 17,
+  "versionName": "0.6.0",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.5.0: keyboard fix, tabs yaad rahenge, tab click seedha site, plus Home, routine 1 sec repeat, Auto Pilot window alert, proxy VPN, site dark, tab drag, new tab animation.",
-  "sha256": "e0a7e8a2b3a51ccabed7b125b90dd72211a2dc7c1e9c1571f784b1c5e59e6be4",
-  "size": 18372885
+  "notes": "Setu v0.6.0: Ghost alag account, history smooth, auto launch off timer alert, alert chhota tab, group fix, three dots routine.",
+  "sha256": "3e409833604665a60cda8b15a7e81ca14b2cbcadfbc7b12d59656f95f5cae7cc",
+  "size": 18438657
 }
