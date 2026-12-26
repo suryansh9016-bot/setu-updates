@@ -1,8 +1,8 @@
 {
-  "versionCode": 15,
-  "versionName": "0.4.2",
+  "versionCode": 16,
+  "versionName": "0.5.0",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.4.2: sab content bottom bar ke upar, keyboard par bar gayab, site dark automatic, YouTube ad fast video turant, splash jaisi thi waisi, alignment sahi.",
-  "sha256": "c2c30dd7c8b64dacff3f21b2db4bfb472e09897f8e9a0670e754da9347662ed7",
-  "size": 18110406
+  "notes": "Setu v0.5.0: keyboard fix, tabs yaad rahenge, tab click seedha site, plus Home, routine 1 sec repeat, Auto Pilot window alert, proxy VPN, site dark, tab drag, new tab animation.",
+  "sha256": "e0a7e8a2b3a51ccabed7b125b90dd72211a2dc7c1e9c1571f784b1c5e59e6be4",
+  "size": 18372885
 }
