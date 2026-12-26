@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "0.2.0",
+  "versionCode": 3,
+  "versionName": "0.3.0",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.2: Brave jaisa browser, desktop site, adblocker, Ghost mode, dark mode, tab groups, workspace settings, passwords, routine live view, har link ka alag time, 10 sec me thoda scroll, bot-flag kam.",
-  "sha256": "afc54ad62106fe7c8ca305a665e8d9bd38eb0ccb268f01bb6d77739f6d7616b7",
-  "size": 17811435
+  "notes": "Setu v0.3: blank screen fix, adblock sahi, bot-flag kam, YouTube full screen/seek/skip ad, tabs-groups naya design, Ghost fix, Auto Pilot, routine sirf apni site par, smooth transitions.",
+  "sha256": "ef541723057dd850ebdd07e014163350c1cb3f28ef85d8012f99c4f4d0cfb6da",
+  "size": 17926215
 }
