@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "0.3.8",
+  "versionCode": 15,
+  "versionName": "0.4.2",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.3.8: adblock 3-layer, Brave tabs genre, bottom bar plus, site info, dark force, YouTube fullscreen rotation seek zoom, sites load, tab drag, shortcuts, recent swipe hold, clean names, pull refresh, splash.",
-  "sha256": "e3f5c921556815485899efcf241c581afe0a034c4b02346ec7d0ac58ff83d998",
+  "notes": "Setu v0.4.2: sab content bottom bar ke upar, keyboard par bar gayab, site dark automatic, YouTube ad fast video turant, splash jaisi thi waisi, alignment sahi.",
+  "sha256": "c2c30dd7c8b64dacff3f21b2db4bfb472e09897f8e9a0670e754da9347662ed7",
   "size": 18110406
 }
