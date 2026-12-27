@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "0.6.0",
+  "versionCode": 18,
+  "versionName": "0.7.0",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.6.0: Ghost alag account, history smooth, auto launch off timer alert, alert chhota tab, group fix, three dots routine.",
-  "sha256": "3e409833604665a60cda8b15a7e81ca14b2cbcadfbc7b12d59656f95f5cae7cc",
-  "size": 18438657
+  "notes": "Setu v0.7.0: naya icon splash, Home smooth, Ghost private, deleted tabs wapas nahi, rang cards.",
+  "sha256": "3581934956e04940f5dbbcaa48a692f6860248b449a4dc9517b15f0cf745f077",
+  "size": 18512153
 }
