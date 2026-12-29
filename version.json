@@ -1,8 +1,8 @@
 {
-  "versionCode": 21,
-  "versionName": "0.7.3",
+  "versionCode": 22,
+  "versionName": "0.7.4",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.7.3: bigger icons, Home header, smooth drag and scroll, update on open.",
-  "sha256": "ef9fa6766b581f31c27b324551879fd856df50761ca01182acb8ba32ec2b8496",
+  "notes": "Setu v0.7.4: bottom bar hide on scroll, AutoPilot time, random refresh, one AutoPilot.",
+  "sha256": "f0b4d97330b08ad591b1ef00e8265e4c473d40e6f159edb9380d53c44afe5094",
   "size": 19016067
 }
