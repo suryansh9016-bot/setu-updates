@@ -1,8 +1,8 @@
 {
-  "versionCode": 19,
-  "versionName": "0.7.1",
+  "versionCode": 20,
+  "versionName": "0.7.2",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.7.1: native dark, smooth scroll, auto-refresh, Routine naya, New Tab page, wallpaper, icon fit.",
-  "sha256": "657f39502423268b5458fd63240872c15e58e45006fa84caf173f0ef14ca0086",
-  "size": 18837583
+  "notes": "Setu v0.7.2: AutoPilot only, background watchdog, diagnostics, smooth, default browser, new icon.",
+  "sha256": "960922032c354817896e474a1af7b49c678884d6d8f750e67e3e1542c818312d",
+  "size": 19016067
 }
