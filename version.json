@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "0.7.6",
+  "versionCode": 25,
+  "versionName": "0.7.7",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.7.6 update.",
-  "sha256": "438cbaef9c9e23b5288755d929482a08882451e281ed5f3c3e6ad8680b2e301f",
+  "notes": "Setu v0.7.7 update.",
+  "sha256": "ecf6af1b2167ffad918f2be66507baa151d5f39795c9b37fb18ed2cff1316853",
   "size": 19032451
 }
