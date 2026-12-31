@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "0.7.4",
+  "versionCode": 23,
+  "versionName": "0.7.5",
   "apkUrl": "https://raw.githubusercontent.com/suryansh9016-bot/setu-updates/main/Setu.apk",
-  "notes": "Setu v0.7.4: bottom bar hide on scroll, AutoPilot time, random refresh, one AutoPilot.",
-  "sha256": "f0b4d97330b08ad591b1ef00e8265e4c473d40e6f159edb9380d53c44afe5094",
+  "notes": "Setu v0.7.5 update.",
+  "sha256": "ee3b33d96ad4712564ea466c89b451ab195fd348c5742397ae0facbe61e736eb",
   "size": 19016067
 }
