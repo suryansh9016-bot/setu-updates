@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setu AI</title>
+<style>
+  :root{--bg:#f6f6f7;--card:#fff;--text:#1c1c1c;--muted:#6e6e73;--border:#e5e5e7;--pill:#ececee}
+  @media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1c1c1f;--text:#f5f5f7;--muted:#a1a1aa;--border:#2e2e33;--pill:#2e2e33}}
+  html[data-theme="dark"]{--bg:#111113;--card:#1c1c1f;--text:#f5f5f7;--muted:#a1a1aa;--border:#2e2e33;--pill:#2e2e33}
+  html[data-theme="light"]{--bg:#f6f6f7;--card:#fff;--text:#1c1c1c;--muted:#6e6e73;--border:#e5e5e7;--pill:#ececee}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+  header{padding:18px 20px 10px;display:flex;align-items:baseline;gap:10px}
+  header .waves{font-size:22px;letter-spacing:2px}
+  header h1{font-family:Georgia,serif;font-weight:500;font-size:26px;margin:0}
+  .tabs{display:flex;gap:8px;padding:6px 20px 12px}
+  .tabs button{flex:1;padding:12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px}
+  .tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  main{flex:1;overflow-y:auto;padding:0 20px 16px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:92%;padding:14px 16px;border-radius:20px;line-height:1.55;font-size:16px;white-space:pre-wrap;word-break:break-word}
+  .me{align-self:flex-end;background:var(--text);color:var(--bg);border-bottom-right-radius:6px}
+  .ai{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:6px}
+  .ai img{max-width:100%;border-radius:14px;display:block}
+  .copy{margin-top:10px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--pill);color:var(--text);font-size:14px}
+  .err{color:#d33}
+  @media (prefers-color-scheme:dark){.err{color:#f2b8b5}}
+  .dots::after{content:"";animation:d 1.2s steps(4) infinite}
+  @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  form{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+  textarea{flex:1;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:14px 18px;font-size:16px;font-family:inherit;max-height:120px;outline:none}
+  #send{width:52px;height:52px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:22px;flex:none}
+  #send:disabled{opacity:.4}
+  .limit{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 8px}
+</style>
+</head>
+<body>
+<header><span class="waves">)))</span><h1>Setu AI</h1></header>
+<div class="tabs">
+  <button id="tabChat" class="on" type="button">Chat</button>
+  <button id="tabImage" type="button">Photo</button>
+</div>
+<main id="log">
+  <div class="msg ai">Namaste! Kuch bhi poochho — Hindi ya English me. Photo ke liye upar Photo dabao.</div>
+</main>
+<div class="limit">Free AI · roz ki limit hai · jawab slow ho sakta hai</div>
+<form id="form">
+  <textarea id="input" rows="1" placeholder="Yahan likho…"></textarea>
+  <button id="send" type="submit" aria-label="Send">↑</button>
+</form>
+<script>
+(function(){
+  var theme=new URLSearchParams(location.search).get("theme");
+  if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme;
+  var mode="chat",busy=false;
+  var log=document.getElementById("log"),input=document.getElementById("input"),
+      send=document.getElementById("send"),form=document.getElementById("form");
+  var tabChat=document.getElementById("tabChat"),tabImage=document.getElementById("tabImage");
+  function setMode(m){mode=m;tabChat.classList.toggle("on",m==="chat");tabImage.classList.toggle("on",m==="image");
+    input.placeholder=m==="chat"?"Yahan likho…":"Photo kaisa chahiye, likho…";input.focus();}
+  tabChat.onclick=function(){setMode("chat")};
+  tabImage.onclick=function(){setMode("image")};
+  function add(cls,text){var d=document.createElement("div");d.className="msg "+cls;d.textContent=text;
+    log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  function addCopy(box,text){var b=document.createElement("button");b.className="copy";b.type="button";
+    b.textContent="Copy";b.onclick=function(){
+      function done(){b.textContent="Copy ho gaya";setTimeout(function(){b.textContent="Copy"},1600);}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){fallback();});
+      else fallback();
+      function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);
+        t.select();try{document.execCommand("copy");done();}catch(e){}t.remove();}
+    };box.appendChild(document.createElement("br"));box.appendChild(b);}
+  function fail(box,msg){box.classList.remove("dots");box.innerHTML="";
+    var s=document.createElement("span");s.className="err";s.textContent=msg;box.appendChild(s);}
+  var LIMIT="Free limit khatm ya AI busy hai. Thodi der baad phir try karo.";
+  var NET="Net nahi mil raha. Connection check karke phir try karo.";
+  function askChat(q,box){
+    var url="https://text.pollinations.ai/"+encodeURIComponent(q)+
+      "?model=openai-fast&system="+encodeURIComponent("You are Setu AI. Reply in the same language as the user (Hindi, Hinglish or English). Be clear and helpful.");
+    var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},90000);
+    fetch(url,{signal:ctrl.signal}).then(function(r){
+      clearTimeout(timer);
+      if(r.status===429||r.status===402)throw new Error("limit");
+      if(!r.ok)throw new Error("http"+r.status);
+      return r.text();
+    }).then(function(t){
+      t=(t||"").trim();box.classList.remove("dots");
+      if(!t){fail(box,LIMIT);return;}
+      box.textContent=t;addCopy(box,t);log.scrollTop=log.scrollHeight;
+    }).catch(function(e){
+      clearTimeout(timer);
+      fail(box,e&&e.message==="limit"?LIMIT:(navigator.onLine?LIMIT:NET));
+    }).finally(function(){busy=false;send.disabled=false;});
+  }
+  function askImage(q,box){
+    var seed=Math.floor(Math.random()*1000000);
+    var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+
+      "?width=768&height=768&seed="+seed+"&nologo=false";
+    var img=new Image(),done=false;
+    var timer=setTimeout(function(){if(!done){done=true;fail(box,LIMIT);busy=false;send.disabled=false;}},120000);
+    img.onload=function(){if(done)return;done=true;clearTimeout(timer);
+      box.classList.remove("dots");box.textContent="";box.appendChild(img);
+      log.scrollTop=log.scrollHeight;busy=false;send.disabled=false;};
+    img.onerror=function(){if(done)return;done=true;clearTimeout(timer);
+      fail(box,navigator.onLine?LIMIT:NET);busy=false;send.disabled=false;};
+    img.alt=q;img.src=url;
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();if(busy)return;
+    var q=input.value.trim();if(!q)return;
+    add("me",q);input.value="";input.style.height="auto";
+    busy=true;send.disabled=true;
+    var box=add("ai dots",mode==="chat"?"Soch raha hai":"Photo ban raha hai");
+    if(mode==="chat")askChat(q,box);else askImage(q,box);
+  });
+  input.addEventListener("input",function(){input.style.height="auto";
+    input.style.height=Math.min(input.scrollHeight,120)+"px";});
+})();
+</script>
+</body>
+</html>
