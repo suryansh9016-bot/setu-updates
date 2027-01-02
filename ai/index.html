@@ -5,41 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Setu AI</title>
 <style>
-  :root{--bg:#f6f6f7;--card:#fff;--text:#1c1c1c;--muted:#6e6e73;--border:#e5e5e7;--pill:#ececee}
-  @media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1c1c1f;--text:#f5f5f7;--muted:#a1a1aa;--border:#2e2e33;--pill:#2e2e33}}
-  html[data-theme="dark"]{--bg:#111113;--card:#1c1c1f;--text:#f5f5f7;--muted:#a1a1aa;--border:#2e2e33;--pill:#2e2e33}
-  html[data-theme="light"]{--bg:#f6f6f7;--card:#fff;--text:#1c1c1c;--muted:#6e6e73;--border:#e5e5e7;--pill:#ececee}
+  :root{--bg:#f4f4f6;--card:rgba(255,255,255,.82);--text:#141416;--muted:#6e6e73;--border:rgba(0,0,0,.09);--pill:rgba(0,0,0,.05);--glow:rgba(255,255,255,.9);--shadow:0 6px 18px rgba(0,0,0,.07)}
+  @media (prefers-color-scheme:dark){:root{--bg:#0a0a0c;--card:rgba(255,255,255,.055);--text:#f5f5f7;--muted:#a7a7ae;--border:rgba(255,255,255,.11);--pill:rgba(255,255,255,.06);--glow:rgba(255,255,255,.12);--shadow:0 8px 22px rgba(0,0,0,.4)}}
+  html[data-theme="dark"]{--bg:#0a0a0c;--card:rgba(255,255,255,.055);--text:#f5f5f7;--muted:#a7a7ae;--border:rgba(255,255,255,.11);--pill:rgba(255,255,255,.06);--glow:rgba(255,255,255,.12);--shadow:0 8px 22px rgba(0,0,0,.4)}
+  html[data-theme="light"]{--bg:#f4f4f6;--card:rgba(255,255,255,.82);--text:#141416;--muted:#6e6e73;--border:rgba(0,0,0,.09);--pill:rgba(0,0,0,.05);--glow:rgba(255,255,255,.9);--shadow:0 6px 18px rgba(0,0,0,.07)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
-  header{padding:18px 20px 10px;display:flex;align-items:baseline;gap:10px}
-  header .waves{font-size:22px;letter-spacing:2px}
-  header h1{font-family:Georgia,serif;font-weight:500;font-size:26px;margin:0}
-  .tabs{display:flex;gap:8px;padding:6px 20px 12px}
-  .tabs button{flex:1;padding:12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px}
-  .tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-  main{flex:1;overflow-y:auto;padding:0 20px 16px;display:flex;flex-direction:column;gap:12px}
-  .msg{max-width:92%;padding:14px 16px;border-radius:20px;line-height:1.55;font-size:16px;white-space:pre-wrap;word-break:break-word}
+  html,body{height:100%}
+  body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:radial-gradient(120% 40% at 50% -5%,var(--glow),transparent 60%),var(--bg)}
+  header{flex:none;padding:10px 16px 6px;display:flex;align-items:center;gap:9px}
+  .logo{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--border);background:radial-gradient(circle at 32% 28%,var(--glow),var(--card) 65%);display:grid;place-items:center}
+  .logo svg{width:21px;height:21px}
+  .logo path{fill:none;stroke:var(--text);stroke-width:2.4;stroke-linecap:round}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:22px;margin:0;line-height:1}
+  header .spark{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;display:grid;place-items:center}
+  .tabs{flex:none;display:flex;gap:4px;margin:4px 16px 8px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+  .tabs button{flex:1;padding:8px;border-radius:999px;border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:600;transition:all .2s}
+  .tabs button.on{background:var(--text);color:var(--bg)}
+  main{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 10px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:92%;padding:10px 13px;border-radius:18px;line-height:1.45;font-size:15px;white-space:pre-wrap;word-break:break-word}
   .me{align-self:flex-end;background:var(--text);color:var(--bg);border-bottom-right-radius:6px}
   .ai{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:6px}
-  .ai img{max-width:100%;border-radius:14px;display:block}
-  .copy{margin-top:10px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--pill);color:var(--text);font-size:14px}
+  .ai img{max-width:100%;border-radius:12px;display:block}
+  .copy{padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--pill);color:var(--text);font-size:13px}
   .err{color:#d33}
   @media (prefers-color-scheme:dark){.err{color:#f2b8b5}}
   .dots::after{content:"";animation:d 1.2s steps(4) infinite}
   @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-  form{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
-  textarea{flex:1;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:14px 18px;font-size:16px;font-family:inherit;max-height:120px;outline:none}
-  #send{width:52px;height:52px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:22px;flex:none}
+  form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:6px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+  textarea{flex:1;min-width:0;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:12px 16px;font-size:16px;font-family:inherit;max-height:110px;outline:none}
+  textarea::placeholder{color:var(--muted)}
+  #send{width:48px;height:48px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:20px;flex:none}
   #send:disabled{opacity:.4}
-  .bar{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap;align-items:center}
-  select{padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;max-width:100%}
-  .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .limit{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 8px}
+  .bar{flex:none;display:flex;gap:6px;padding:0 16px 8px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}
+  .bar::-webkit-scrollbar{display:none}
+  select{appearance:none;-webkit-appearance:none;flex:none;padding:8px 28px 8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--text);font-size:13px;font-weight:600}
+  select:focus{outline:2px solid var(--text);outline-offset:1px}
+  .chip{flex:none;white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px}
+  .chip:active,.tabs button:active,#send:active{transform:scale(.97)}
+  #lang{font-weight:700}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .limit{flex:none;text-align:center;color:var(--muted);font-size:11px;padding:0 16px 2px}
+
 </style>
 </head>
 <body>
-<header><span class="waves">)))</span><h1>Setu AI</h1></header>
+<header><span class="logo"><svg viewBox="0 0 40 40"><path d="M4 26c6-9 12-13 18-13 5 0 9 2 14 6"/><path d="M4 32c6-9 12-13 18-13 5 0 9 2 14 6" opacity=".55"/></svg></span><h1>Setu AI</h1><span class="spark">✦</span></header>
 <div class="tabs">
   <button id="tabChat" class="on" type="button">Chat</button>
   <button id="tabImage" type="button">Photo</button>
@@ -76,7 +86,7 @@
   var modelSel=document.getElementById("model"),styleSel=document.getElementById("style"),
       sizeSel=document.getElementById("size"),chips=document.getElementById("chips");
   // Verified 2027-01-02: Classic free me sirf openai-fast (text) + sana (photo).
-  var MODELS={chat:[["openai-fast","Free AI · Fast"]],image:[["sana","Free Photo · Sana"]]};
+  var MODELS={chat:[["openai-fast","Free AI"]],image:[["sana","Free Photo"]]};
   function fillModels(){modelSel.innerHTML="";MODELS[mode].forEach(function(m){
     var o=document.createElement("option");o.value=m[0];o.textContent=m[1];modelSel.appendChild(o);});
     styleSel.hidden=mode!=="chat";sizeSel.hidden=mode!=="image";}
