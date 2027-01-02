@@ -11,7 +11,7 @@
   html[data-theme="light"]{--bg:#f4f4f6;--card:rgba(255,255,255,.82);--text:#141416;--muted:#6e6e73;--border:rgba(0,0,0,.09);--pill:rgba(0,0,0,.05);--glow:rgba(255,255,255,.9);--shadow:0 6px 18px rgba(0,0,0,.07)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:radial-gradient(120% 40% at 50% -5%,var(--glow),transparent 60%),var(--bg)}
+  body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100%;overflow:hidden;background:radial-gradient(120% 40% at 50% -5%,var(--glow),transparent 60%),var(--bg)}
   header{flex:none;padding:10px 16px 6px;display:flex;align-items:center;gap:9px}
   .logo{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--border);background:radial-gradient(circle at 32% 28%,var(--glow),var(--card) 65%);display:grid;place-items:center}
   .logo svg{width:21px;height:21px}
@@ -21,7 +21,7 @@
   .tabs{flex:none;display:flex;gap:4px;margin:4px 16px 8px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
   .tabs button{flex:1;padding:8px;border-radius:999px;border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:600;transition:all .2s}
   .tabs button.on{background:var(--text);color:var(--bg)}
-  main{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 10px;display:flex;flex-direction:column;gap:8px}
+  main{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 16px 10px;display:flex;flex-direction:column;gap:8px}
   .msg{max-width:92%;padding:10px 13px;border-radius:18px;line-height:1.45;font-size:15px;white-space:pre-wrap;word-break:break-word}
   .me{align-self:flex-end;background:var(--text);color:var(--bg);border-bottom-right-radius:6px}
   .ai{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:6px}
@@ -31,12 +31,13 @@
   @media (prefers-color-scheme:dark){.err{color:#f2b8b5}}
   .dots::after{content:"";animation:d 1.2s steps(4) infinite}
   @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-  form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:6px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg)}
-  textarea{flex:1;min-width:0;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:12px 16px;font-size:16px;font-family:inherit;max-height:110px;outline:none}
+  form{flex:none;margin-top:auto;display:flex;gap:8px;align-items:flex-end;padding:6px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+  textarea{flex:1;min-width:0;min-height:48px;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:12px 16px;font-size:16px;line-height:1.35;font-family:inherit;max-height:110px;outline:none}
   textarea::placeholder{color:var(--muted)}
-  #send{width:48px;height:48px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:20px;flex:none}
+  #send{width:48px;height:48px;min-width:48px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:20px;line-height:1;padding:0;display:grid;place-items:center;flex:none;cursor:pointer}
   #send:disabled{opacity:.4}
   .bar{flex:none;display:flex;gap:6px;padding:0 16px 8px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}
+  #chips{flex-wrap:wrap;overflow:visible}
   .bar::-webkit-scrollbar{display:none}
   select{appearance:none;-webkit-appearance:none;flex:none;padding:8px 28px 8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--text);font-size:13px;font-weight:600}
   select:focus{outline:2px solid var(--text);outline-offset:1px}
@@ -72,19 +73,23 @@
 </main>
 <div class="limit">Free AI · roz ki limit hai · jawab slow ho sakta hai</div>
 <form id="form">
-  <textarea id="input" rows="1" placeholder="Yahan likho…"></textarea>
-  <button id="send" type="submit" aria-label="Send">↑</button>
+  <textarea id="input" rows="1" placeholder="Yahan likho…" enterkeyhint="send" autocomplete="off"></textarea>
+  <button id="send" type="submit" aria-label="Send" title="Send">↑</button>
 </form>
 <script>
 (function(){
   var theme=new URLSearchParams(location.search).get("theme");
   if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme;
-  var mode="chat",busy=false,ctrl=null,lastQ="",lastMode="chat",uiLang="hi";
+  var mode="chat",busy=false,ctrl=null,cancelCurrent=null,lastQ="",lastMode="chat",uiLang="hi";
   var log=document.getElementById("log"),input=document.getElementById("input"),
       send=document.getElementById("send"),form=document.getElementById("form");
   var tabChat=document.getElementById("tabChat"),tabImage=document.getElementById("tabImage");
   var modelSel=document.getElementById("model"),styleSel=document.getElementById("style"),
       sizeSel=document.getElementById("size"),chips=document.getElementById("chips");
+  // Idle = up-arrow (send). Stop square sirf jawab/photo bante time.
+  function setBusy(v){busy=v;send.disabled=false;send.textContent=v?"■":"↑";
+    send.setAttribute("aria-label",v?"Stop":"Send");send.title=v?"Stop":"Send";
+    if(!v)cancelCurrent=null;}
   // Verified 2027-01-02: Classic free me sirf openai-fast (text) + sana (photo).
   var MODELS={chat:[["openai-fast","Free AI"]],image:[["sana","Free Photo"]]};
   function fillModels(){modelSel.innerHTML="";MODELS[mode].forEach(function(m){
@@ -124,7 +129,7 @@
     b.textContent=label;b.onclick=fn;var row=box.querySelector(".row");
     if(!row){row=document.createElement("div");row.className="row";box.appendChild(row);}row.appendChild(b);return b;}
   function addRegen(box){addBtn(box,"Dobara",function(){if(busy||!lastQ)return;
-    busy=true;send.textContent="■";var nb=add("ai dots",lastMode==="chat"?"Soch raha hai":"Photo ban raha hai");
+    setBusy(true);var nb=add("ai dots",lastMode==="chat"?"Soch raha hai":"Photo ban raha hai");
     if(lastMode==="chat")askChat(lastQ,nb);else askImage(lastQ,nb);});}
   function fail(box,msg){box.classList.remove("dots");box.innerHTML="";
     var s=document.createElement("span");s.className="err";s.textContent=msg;box.appendChild(s);}
@@ -133,7 +138,9 @@
   function askChat(q,box){
     var url="https://text.pollinations.ai/"+encodeURIComponent(q)+
       "?model="+encodeURIComponent(modelSel.value||"openai-fast")+"&system="+encodeURIComponent("You are Setu AI. "+STYLES[styleSel.value||"fast"]);
-    ctrl=new AbortController();var timer=setTimeout(function(){ctrl.abort();},90000);
+    ctrl=new AbortController();var stopped=false,timedOut=false;
+    var timer=setTimeout(function(){timedOut=true;ctrl.abort();},90000);
+    cancelCurrent=function(){stopped=true;ctrl.abort();};
     fetch(url,{signal:ctrl.signal}).then(function(r){
       clearTimeout(timer);
       if(r.status===429||r.status===402)throw new Error("limit");
@@ -145,8 +152,8 @@
       box.textContent=t;addCopy(box,t);addRegen(box);log.scrollTop=log.scrollHeight;
     }).catch(function(e){
       clearTimeout(timer);
-      fail(box,e&&e.message==="limit"?LIMIT:(navigator.onLine?LIMIT:NET));
-    }).finally(function(){busy=false;send.disabled=false;send.textContent="↑";send.textContent="↑";ctrl=null;});
+      fail(box,stopped?"Rok diya.":(timedOut||(e&&e.message==="limit")?LIMIT:(navigator.onLine?LIMIT:NET)));
+    }).finally(function(){ctrl=null;setBusy(false);});
   }
   function askImage(q,box){
     var seed=Math.floor(Math.random()*1000000);
@@ -154,26 +161,41 @@
     var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+
       "?model="+encodeURIComponent(modelSel.value||"sana")+"&width="+wh[0]+"&height="+wh[1]+"&seed="+seed+"&nologo=false";
     var img=new Image(),done=false;
-    var timer=setTimeout(function(){if(!done){done=true;fail(box,LIMIT);busy=false;send.disabled=false;send.textContent="↑";}},120000);
+    var timer=setTimeout(function(){if(!done){done=true;fail(box,LIMIT);setBusy(false);}},120000);
     img.onload=function(){if(done)return;done=true;clearTimeout(timer);
       box.classList.remove("dots");box.textContent="";box.appendChild(img);
       addBtn(box,"Download",function(){var a=document.createElement("a");a.href=url;a.download="setu-photo.jpg";a.target="_blank";a.click();});
       addRegen(box);
-      log.scrollTop=log.scrollHeight;busy=false;send.disabled=false;send.textContent="↑";};
+      log.scrollTop=log.scrollHeight;setBusy(false);};
     img.onerror=function(){if(done)return;done=true;clearTimeout(timer);
-      fail(box,navigator.onLine?LIMIT:NET);busy=false;send.disabled=false;send.textContent="↑";};
+      fail(box,navigator.onLine?LIMIT:NET);setBusy(false);};
+    cancelCurrent=function(){if(done)return;done=true;clearTimeout(timer);
+      img.src="";fail(box,"Rok diya.");setBusy(false);};
     img.alt=q;img.src=url;
   }
-  send.addEventListener("click",function(){if(busy&&ctrl){ctrl.abort();}});
+  send.addEventListener("click",function(e){
+    if(!busy)return; // idle: normal form submit (send)
+    e.preventDefault(); // busy: ye Stop hai, naya message nahi
+    if(cancelCurrent)cancelCurrent();else if(ctrl)ctrl.abort();
+  });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
+      e.preventDefault();
+      if(!busy&&input.value.trim()){
+        if(form.requestSubmit)form.requestSubmit();
+        else form.dispatchEvent(new Event("submit",{cancelable:true}));
+      }
+    }
+  });
   form.addEventListener("submit",function(e){
     e.preventDefault();if(busy)return;
     var q=input.value.trim();if(!q)return;
     add("me",q);input.value="";input.style.height="auto";lastQ=q;lastMode=mode;
-    busy=true;send.textContent=mode==="chat"?"■":"↑";
+    setBusy(true);
     var box=add("ai dots",mode==="chat"?"Soch raha hai":"Photo ban raha hai");
     if(mode==="chat")askChat(q,box);else askImage(q,box);
   });
-  fillModels();fillChips();
+  setBusy(false);fillModels();fillChips();
   input.addEventListener("input",function(){input.style.height="auto";
     input.style.height=Math.min(input.scrollHeight,120)+"px";});
 })();
