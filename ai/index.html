@@ -31,6 +31,10 @@
   textarea{flex:1;resize:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:24px;padding:14px 18px;font-size:16px;font-family:inherit;max-height:120px;outline:none}
   #send{width:52px;height:52px;border-radius:50%;border:none;background:var(--text);color:var(--bg);font-size:22px;flex:none}
   #send:disabled{opacity:.4}
+  .bar{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap;align-items:center}
+  select{padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;max-width:100%}
+  .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .limit{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 8px}
 </style>
 </head>
@@ -40,6 +44,19 @@
   <button id="tabChat" class="on" type="button">Chat</button>
   <button id="tabImage" type="button">Photo</button>
 </div>
+<div class="bar">
+  <select id="model" aria-label="Model"></select>
+  <select id="style" aria-label="Mode">
+    <option value="fast">Fast</option><option value="detail">Detail</option>
+    <option value="code">Code</option><option value="hindi">Hindi</option><option value="short">Short</option>
+  </select>
+  <select id="size" aria-label="Photo size" hidden>
+    <option value="768x768">Square</option><option value="768x1024">Tall</option><option value="1024x768">Wide</option>
+  </select>
+  <button class="chip" id="clear" type="button">Clear</button>
+  <button class="chip" id="lang" type="button">EN</button>
+</div>
+<div class="bar" id="chips"></div>
 <main id="log">
   <div class="msg ai">Namaste! Kuch bhi poochho — Hindi ya English me. Photo ke liye upar Photo dabao.</div>
 </main>
@@ -52,12 +69,35 @@
 (function(){
   var theme=new URLSearchParams(location.search).get("theme");
   if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme;
-  var mode="chat",busy=false;
+  var mode="chat",busy=false,ctrl=null,lastQ="",lastMode="chat",uiLang="hi";
   var log=document.getElementById("log"),input=document.getElementById("input"),
       send=document.getElementById("send"),form=document.getElementById("form");
   var tabChat=document.getElementById("tabChat"),tabImage=document.getElementById("tabImage");
+  var modelSel=document.getElementById("model"),styleSel=document.getElementById("style"),
+      sizeSel=document.getElementById("size"),chips=document.getElementById("chips");
+  // Verified 2027-01-02: Classic free me sirf openai-fast (text) + sana (photo).
+  var MODELS={chat:[["openai-fast","Free AI · Fast"]],image:[["sana","Free Photo · Sana"]]};
+  function fillModels(){modelSel.innerHTML="";MODELS[mode].forEach(function(m){
+    var o=document.createElement("option");o.value=m[0];o.textContent=m[1];modelSel.appendChild(o);});
+    styleSel.hidden=mode!=="chat";sizeSel.hidden=mode!=="image";}
+  var STYLES={fast:"Reply in the same language as the user. Be clear and quick.",
+    detail:"Reply in the same language as the user. Explain in detail with headings and examples.",
+    code:"You are a coding assistant. Reply in the same language as the user. Give clean working code with short explanation.",
+    hindi:"Hamesha asaan Hindi (Devanagari) me jawab do.",
+    short:"Reply in the same language as the user. Very short, 2-3 lines only."};
+  var CHIPS={chat:["Aaj ka plan banao","Code samjhao","Hindi me likho","Idea do"],
+             image:["Pahad par suraj","Cute billi","Futuristic sheher","Phool wala bagh"]};
+  function fillChips(){chips.innerHTML="";CHIPS[mode].forEach(function(c){
+    var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c;
+    b.onclick=function(){input.value=c;form.requestSubmit();};chips.appendChild(b);});}
+  document.getElementById("clear").onclick=function(){log.innerHTML="";
+    add("ai",uiLang==="hi"?"Namaste! Kuch bhi poochho.":"Hello! Ask anything.");};
+  document.getElementById("lang").onclick=function(){uiLang=uiLang==="hi"?"en":"hi";
+    this.textContent=uiLang==="hi"?"EN":"हिंदी";
+    tabChat.textContent="Chat";tabImage.textContent=uiLang==="hi"?"Photo":"Photo";
+    input.placeholder=mode==="chat"?(uiLang==="hi"?"Yahan likho…":"Type here…"):(uiLang==="hi"?"Photo kaisa chahiye, likho…":"Describe the photo…");};
   function setMode(m){mode=m;tabChat.classList.toggle("on",m==="chat");tabImage.classList.toggle("on",m==="image");
-    input.placeholder=m==="chat"?"Yahan likho…":"Photo kaisa chahiye, likho…";input.focus();}
+    input.placeholder=m==="chat"?"Yahan likho…":"Photo kaisa chahiye, likho…";fillModels();fillChips();input.focus();}
   tabChat.onclick=function(){setMode("chat")};
   tabImage.onclick=function(){setMode("image")};
   function add(cls,text){var d=document.createElement("div");d.className="msg "+cls;d.textContent=text;
@@ -69,15 +109,21 @@
       else fallback();
       function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);
         t.select();try{document.execCommand("copy");done();}catch(e){}t.remove();}
-    };box.appendChild(document.createElement("br"));box.appendChild(b);}
+    };var row=box.querySelector(".row");if(!row){row=document.createElement("div");row.className="row";box.appendChild(row);}row.appendChild(b);}
+  function addBtn(box,label,fn){var b=document.createElement("button");b.className="copy";b.type="button";
+    b.textContent=label;b.onclick=fn;var row=box.querySelector(".row");
+    if(!row){row=document.createElement("div");row.className="row";box.appendChild(row);}row.appendChild(b);return b;}
+  function addRegen(box){addBtn(box,"Dobara",function(){if(busy||!lastQ)return;
+    busy=true;send.textContent="■";var nb=add("ai dots",lastMode==="chat"?"Soch raha hai":"Photo ban raha hai");
+    if(lastMode==="chat")askChat(lastQ,nb);else askImage(lastQ,nb);});}
   function fail(box,msg){box.classList.remove("dots");box.innerHTML="";
     var s=document.createElement("span");s.className="err";s.textContent=msg;box.appendChild(s);}
   var LIMIT="Free limit khatm ya AI busy hai. Thodi der baad phir try karo.";
   var NET="Net nahi mil raha. Connection check karke phir try karo.";
   function askChat(q,box){
     var url="https://text.pollinations.ai/"+encodeURIComponent(q)+
-      "?model=openai-fast&system="+encodeURIComponent("You are Setu AI. Reply in the same language as the user (Hindi, Hinglish or English). Be clear and helpful.");
-    var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},90000);
+      "?model="+encodeURIComponent(modelSel.value||"openai-fast")+"&system="+encodeURIComponent("You are Setu AI. "+STYLES[styleSel.value||"fast"]);
+    ctrl=new AbortController();var timer=setTimeout(function(){ctrl.abort();},90000);
     fetch(url,{signal:ctrl.signal}).then(function(r){
       clearTimeout(timer);
       if(r.status===429||r.status===402)throw new Error("limit");
@@ -86,33 +132,38 @@
     }).then(function(t){
       t=(t||"").trim();box.classList.remove("dots");
       if(!t){fail(box,LIMIT);return;}
-      box.textContent=t;addCopy(box,t);log.scrollTop=log.scrollHeight;
+      box.textContent=t;addCopy(box,t);addRegen(box);log.scrollTop=log.scrollHeight;
     }).catch(function(e){
       clearTimeout(timer);
       fail(box,e&&e.message==="limit"?LIMIT:(navigator.onLine?LIMIT:NET));
-    }).finally(function(){busy=false;send.disabled=false;});
+    }).finally(function(){busy=false;send.disabled=false;send.textContent="↑";send.textContent="↑";ctrl=null;});
   }
   function askImage(q,box){
     var seed=Math.floor(Math.random()*1000000);
+    var wh=(sizeSel.value||"768x768").split("x");
     var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q)+
-      "?width=768&height=768&seed="+seed+"&nologo=false";
+      "?model="+encodeURIComponent(modelSel.value||"sana")+"&width="+wh[0]+"&height="+wh[1]+"&seed="+seed+"&nologo=false";
     var img=new Image(),done=false;
-    var timer=setTimeout(function(){if(!done){done=true;fail(box,LIMIT);busy=false;send.disabled=false;}},120000);
+    var timer=setTimeout(function(){if(!done){done=true;fail(box,LIMIT);busy=false;send.disabled=false;send.textContent="↑";}},120000);
     img.onload=function(){if(done)return;done=true;clearTimeout(timer);
       box.classList.remove("dots");box.textContent="";box.appendChild(img);
-      log.scrollTop=log.scrollHeight;busy=false;send.disabled=false;};
+      addBtn(box,"Download",function(){var a=document.createElement("a");a.href=url;a.download="setu-photo.jpg";a.target="_blank";a.click();});
+      addRegen(box);
+      log.scrollTop=log.scrollHeight;busy=false;send.disabled=false;send.textContent="↑";};
     img.onerror=function(){if(done)return;done=true;clearTimeout(timer);
-      fail(box,navigator.onLine?LIMIT:NET);busy=false;send.disabled=false;};
+      fail(box,navigator.onLine?LIMIT:NET);busy=false;send.disabled=false;send.textContent="↑";};
     img.alt=q;img.src=url;
   }
+  send.addEventListener("click",function(){if(busy&&ctrl){ctrl.abort();}});
   form.addEventListener("submit",function(e){
     e.preventDefault();if(busy)return;
     var q=input.value.trim();if(!q)return;
-    add("me",q);input.value="";input.style.height="auto";
-    busy=true;send.disabled=true;
+    add("me",q);input.value="";input.style.height="auto";lastQ=q;lastMode=mode;
+    busy=true;send.textContent=mode==="chat"?"■":"↑";
     var box=add("ai dots",mode==="chat"?"Soch raha hai":"Photo ban raha hai");
     if(mode==="chat")askChat(q,box);else askImage(q,box);
   });
+  fillModels();fillChips();
   input.addEventListener("input",function(){input.style.height="auto";
     input.style.height=Math.min(input.scrollHeight,120)+"px";});
 })();
